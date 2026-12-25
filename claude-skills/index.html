@@ -1,0 +1,27 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude Code 新手包｜先裝這 5 個 Skill</title>
+<style>*{box-sizing:border-box;margin:0}body{background:#F4F0E3;color:#173A2E;font:18px/1.7 "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}main{max-width:640px;margin:auto;padding:32px 20px 72px}h1{font-size:36px;line-height:1.3;font-weight:900}mark{background:linear-gradient(transparent 55%,#F6CF57 55%);color:inherit}h2{font-size:25px;font-weight:900;margin:44px 0 8px}p{margin:8px 0}.box{background:#173A2E;color:#F4F0E3;border-radius:18px;padding:18px;margin-top:14px}.box pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:17px}button{display:block;width:100%;border:0;border-radius:12px;background:#F6CF57;color:#173A2E;font-family:inherit;font-size:19px;font-weight:900;padding:13px;margin-bottom:14px;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #2F7A58;outline-offset:3px}.card{background:#fff;border:2px solid #173A2E;border-radius:18px;padding:16px 18px;margin-top:14px}.dl{display:block;color:inherit;font-weight:800;padding:8px 0}ul{padding-left:22px}li{margin:6px 0}small{color:#4d6a5e;font-size:15px}.go{display:block;text-align:center;background:#173A2E;color:#F4F0E3;border-radius:14px;padding:16px;font-weight:900;font-size:21px;text-decoration:none;margin-top:14px}ol{padding-left:26px}.url{overflow-wrap:anywhere;font-weight:800}.pc{display:none}@media(min-width:821px){.pc{display:block}.ph{display:none}}</style></head><body><main>
+<h1>Claude Code 新手包<br><mark>先裝這 5 個 Skill</mark></h1>
+<p>不用打指令。複製下面整段，貼給電腦上的 Claude Code，它會自己裝好。</p>
+<div class="ph"><h2>先傳到電腦</h2><p>要在電腦上裝。複製網址，傳到自己的 LINE，再用電腦打開。</p><div class="box"><button data-c="u">複製網址</button><pre id="u">https://jiangyuri-ai.github.io/gifts/claude-skills/</pre></div></div>
+<h2>一次裝好 5 個</h2><div class="box"><button data-c="all">複製整段，貼給 Claude Code</button><pre id="all">請幫我安裝下面 5 個 Skill，放在我的個人 Skill 資料夾（~/.claude/skills），讓每個專案都能用。
+
+1. grill-me 和 grilling（兩個都要裝，缺一個就不會動）：https://github.com/mattpocock/skills 的 skills/productivity 裡，授權檔在最外層，各複製一份進去
+2. zh-tw-writing：https://github.com/LCY000/zh-tw-writing ，只要裡面那層 zh-tw-writing 資料夾（有 SKILL.md 的那層）
+3. archify：https://github.com/tt-a1i/archify ，只要裡面的 archify 資料夾
+4. frontend-design：https://github.com/anthropics/skills 的 skills 資料夾裡
+5. skill-creator：https://github.com/anthropics/skills 的 skills 資料夾裡
+
+請照這個順序做：
+- 先看我的 Skill 資料夾和你現在能用的 Skill 清單，有同名或已經內建的就跳過，不要覆蓋。
+- 先下載到暫存資料夾，只複製需要的，裝完把這次下載的暫存檔刪掉。不要執行下載來的程式。
+- 裝之前先讀過內容，有可疑的地方先停下來告訴我。
+- 只裝上面列的，不要裝整包。授權檔也一起留著。
+- 第 3 個需要 Node.js 18 以上。先檢查我的電腦有沒有，沒有就先跳過，告訴我怎麼裝。
+- 第 2、5 個有些檢查工具會用到 Python，沒有也照裝，告訴我哪個功能不能用就好。
+- 裝完用一張表告訴我：哪些裝好了、哪些跳過、為什麼，還有每個怎麼叫出來。</pre></div>
+<ul><li>中間它會問你能不能執行，看一下它要做什麼，沒問題再同意。</li><li>第 3 個要下載的檔案比較大（約 200 MB），等一下是正常的。</li><li>裝好會看到 6 個資料夾，因為第 1 個是兩個一組。</li><li>裝好後開一個新對話，才會生效。</li><li>5 個 Skill 都免費，但 Claude Code 本身要有付費方案才能用。</li></ul>
+<h2>1. 先反問你，再動手</h2><div class="card"><small><a href="https://github.com/mattpocock/skills" style="color:inherit">grill-me</a></small><p>它一次問好幾題，每題都附上建議答案，你同意就回「可以」。要自己打 /grill-me 才會啟動。</p></div><div class="box"><button data-c="s1">複製這句試試看</button><pre id="s1">/grill-me 我要辦公司尾牙</pre></div><h2>2. 把 AI 味拿掉</h2><div class="card"><small><a href="https://github.com/LCY000/zh-tw-writing" style="color:inherit">zh-tw-writing</a></small><p>適合信件、報告、企劃書。它不會幫你加新內容，只改寫法。</p></div><div class="box"><button data-c="s2">複製這句試試看</button><pre id="s2">這段幫我改得不要像 AI 寫的：（貼上你的文字）</pre></div><h2>3. 一句話變流程圖</h2><div class="card"><small><a href="https://github.com/tt-a1i/archify" style="color:inherit">archify</a></small><p>電腦要先有 Node.js。做出來是一個網頁檔，右上角「匯出」可以存成圖片。它偶爾會連到作者的網站，看有沒有新版本。</p></div><div class="box"><button data-c="s3">複製這句試試看</button><pre id="s3">幫我把公司的請假流程畫成流程圖：員工填假單，主管審核，不同意就退回重填，同意後人資登記，最後通知員工。做好後把檔案放到桌面。</pre></div><h2>4. 網頁不再長得像 AI 做的</h2><div class="card"><small><a href="https://github.com/anthropics/skills" style="color:inherit">frontend-design</a></small><p>菜單、價格、地址沒給它，它就會自己編，記得換成真的。</p></div><div class="box"><button data-c="s4">複製這句試試看</button><pre id="s4">幫我做一個早餐店的網頁，店名叫晨光早餐，有菜單、營業時間、地址</pre></div><h2>5. 把你每天重複的事做成 Skill</h2><div class="card"><small><a href="https://github.com/anthropics/skills" style="color:inherit">skill-creator</a></small><p>Claude 桌面版可能已經內建，先直接貼上面這句試試看。</p></div><div class="box"><button data-c="s5">複製這句試試看</button><pre id="s5">幫我做一個 Skill：我每次開完會，把亂七八糟的筆記貼上來，你就整理成決議、待辦、負責人。不用跑測試，直接做給我。</pre></div>
+<h2>裝之前先知道</h2><ul><li>這 5 個都是別人做好公開分享的，不是我做的。點名字可以看原作者的頁面。</li><li>2026 年 12 月 25 日每個都實測過。之後作者可能會更新，做出來的結果每次也會不太一樣。</li><li>網路上的 Skill 不是每個都安全。以後看到新的，先叫 Claude 讀過內容再裝。</li></ul>
+<p style="margin-top:44px"><b>@jiangyuri.ai</b><br>每週教你一招 Claude Code</p>
+</main><script>document.querySelectorAll('button[data-c]').forEach(b=>b.onclick=async()=>{const e=document.getElementById(b.dataset.c),t=b.textContent;let ok=false;try{await navigator.clipboard.writeText(e.textContent);ok=true}catch(_){const r=document.createRange();r.selectNodeContents(e);const s=getSelection();s.removeAllRanges();s.addRange(r);ok=document.execCommand('copy')}b.textContent=ok?'複製好了 ✓':'請長按下面文字複製';setTimeout(()=>b.textContent=t,2000)})</script></body></html>
