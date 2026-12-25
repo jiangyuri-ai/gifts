@@ -1,0 +1,29 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>帳只差 180 元，其實錯 3 筆｜對帳指令</title>
+<style>*{box-sizing:border-box;margin:0}body{background:#F4F0E3;color:#173A2E;font:18px/1.7 "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}main{max-width:640px;margin:auto;padding:32px 20px 72px}h1{font-size:36px;line-height:1.3;font-weight:900}mark{background:linear-gradient(transparent 55%,#F6CF57 55%);color:inherit}h2{font-size:25px;font-weight:900;margin:44px 0 8px}p{margin:8px 0}.box{background:#173A2E;color:#F4F0E3;border-radius:18px;padding:18px;margin-top:14px}.box pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:17px}button{display:block;width:100%;border:0;border-radius:12px;background:#F6CF57;color:#173A2E;font-family:inherit;font-size:19px;font-weight:900;padding:13px;margin-bottom:14px;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #2F7A58;outline-offset:3px}.card{background:#fff;border:2px solid #173A2E;border-radius:18px;padding:16px 18px;margin-top:14px}.dl{display:block;color:inherit;font-weight:800;padding:8px 0}ul{padding-left:22px}li{margin:6px 0}small{color:#4d6a5e;font-size:15px}</style></head><body><main>
+<h1>帳只差 <mark>180 元</mark><br>其實錯 3 筆</h1>
+<p>兩個檔案丟給 Muse，貼一段話，它只把對不起來的列給你。</p>
+<h2>指令 1：兩份檔案對帳</h2><p>按聊天框左邊的「＋」，把雜支表和公司卡帳單一起放進去，再貼這段。</p>
+<div class="box"><button data-c="a">複製指令 1</button><pre id="a">幫我對帳。這兩份檔案，一份是員工報的雜支，一份是公司卡帳單。
+
+一筆一筆比，只列出對不起來的：
+1. 同一筆報了兩次
+2. 金額不一樣
+3. 帳單有，但沒人報
+4. 有人報，但帳單沒有
+
+每一項都寫出在哪份檔案的第幾列。最後告訴我：兩邊總金額差多少，為什麼差這些。
+不確定的就說不確定，不要改我的檔案。</pre></div>
+<h2>指令 2：只有一份雜支表</h2><p>沒有帳單也可以，先抓重複和漏寫的。</p>
+<div class="box"><button data-c="b">複製指令 2</button><pre id="b">讀我附上的雜支表，用表格告訴我：
+1. 總共幾筆、總金額多少
+2. 每一類各花多少
+3. 有沒有重複報的（日期、店家、金額都一樣）
+4. 哪幾筆沒寫用途
+
+第 3、4 項要寫出在 Excel 的第幾列。只要告訴我，不要改我的檔案。</pre></div>
+<h2>先用假帳目練一次</h2><div class="card"><a class="dl" href="expenses.xlsx" download="12月雜支.xlsx">⬇ 12月雜支.xlsx</a><a class="dl" href="card.xlsx" download="12月公司卡帳單.xlsx">⬇ 12月公司卡帳單.xlsx</a><small>店家和金額都是編的，裡面藏了 3 個錯。</small>
+<details><summary><b>看答案</b></summary><ul><li>12/4 咖啡店 510 元報了兩次（雜支第 7、13 列）</li><li>12/17 計程車：雜支 1,160 元，帳單 1,250 元，少報 90 元</li><li>12/18 停車場 240 元沒人報</li></ul></details></div>
+<h2>用真的帳之前</h2><ul><li>薪資、卡號、身分證、客戶資料先遮掉。</li><li>它說「疑似」的，回去看單據再決定。</li><li>我用這份假帳目測過，3 個錯都有抓到。你的檔案格式不一樣，結果也可能不同，先拿不重要的試。</li><li>不想讓 Meta 拿你的互動去改善 AI：設定 → 資料控制項 → 關掉「協助改善我們的 AI 模型」。</li></ul>
+<p style="margin-top:44px"><b>@jiangyuri.ai</b><br>每週教你一招</p><small>2026 年 12 月用 Muse 免費方案網頁版測試，之後畫面可能會變。</small>
+</main><script>document.querySelectorAll('button').forEach(b=>b.onclick=async()=>{const e=document.getElementById(b.dataset.c),t=b.textContent;let ok=false;try{await navigator.clipboard.writeText(e.textContent);ok=true}catch(_){const r=document.createRange();r.selectNodeContents(e);const s=getSelection();s.removeAllRanges();s.addRange(r);ok=document.execCommand('copy')}b.textContent=ok?'複製好了 ✓':'請長按下面文字複製';setTimeout(()=>b.textContent=t,2000)})</script></body></html>
