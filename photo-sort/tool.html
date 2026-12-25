@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>照片自動分類機</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --ink:#10201A; --deep:#183A2E; --green:#214539; --cream:#F3EEE4; --mint:#BCD5C5; --muted:#5C6E67; --coral:#C8664F; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif; background:var(--cream); color:var(--ink); }
+  header { padding:22px 32px 10px; display:flex; align-items:baseline; gap:18px; flex-wrap:wrap; }
+  h1 { margin:0; font-size:28px; color:var(--deep); letter-spacing:1px; }
+  .stats { display:flex; gap:26px; margin-left:auto; }
+  .stat b { display:block; font-size:30px; color:var(--deep); font-variant-numeric:tabular-nums; }
+  .stat span { font-size:13px; color:var(--muted); }
+  main { display:grid; grid-template-columns:340px 1fr; gap:22px; padding:10px 32px 32px; }
+  .panel { background:#fff; border-radius:18px; padding:18px; box-shadow:0 6px 24px rgba(16,32,26,.08); }
+  .step { margin-bottom:18px; }
+  .step h3 { margin:0 0 6px; font-size:16px; color:var(--deep); }
+  .step p { margin:0 0 8px; font-size:13px; color:var(--muted); line-height:1.6; }
+  button { font:inherit; border:0; border-radius:999px; padding:9px 18px; background:var(--deep); color:#fff; cursor:pointer; font-size:14px; }
+  button.ghost { background:var(--mint); color:var(--deep); }
+  button:disabled { opacity:.35; cursor:not-allowed; }
+  textarea { width:100%; height:110px; border:1px solid #d8d2c4; border-radius:12px; padding:8px; font:inherit; font-size:13px; }
+  #stage { position:relative; min-height:760px; overflow:hidden; }
+  #boxes { position:absolute; inset:0; display:grid; grid-template-columns:repeat(4,1fr); gap:14px; padding:4px; align-content:start; pointer-events:none; }
+  .box { background:#fff; border-radius:16px; padding:10px 12px; box-shadow:0 4px 16px rgba(16,32,26,.08); min-height:150px; opacity:0; transition:opacity .4s; }
+  .box.show { opacity:1; }
+  .box .t { display:flex; justify-content:space-between; font-weight:700; color:var(--deep); font-size:15px; }
+  .box .t i { font-style:normal; color:var(--coral); font-variant-numeric:tabular-nums; }
+  .box .g { margin-top:8px; display:grid; grid-template-columns:repeat(8,1fr); gap:3px; }
+  .box .g div { aspect-ratio:1; border-radius:3px; background-size:cover; background-position:center; }
+  .thumb { position:absolute; width:34px; height:34px; border-radius:6px; background-size:cover; background-position:center; box-shadow:0 2px 6px rgba(0,0,0,.25); will-change:transform; }
+  #hint { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:15px; text-align:center; }
+  .sheets img { width:100%; border-radius:8px; margin-top:6px; border:1px solid #e5dfd2; }
+  .note { font-size:14px; color:var(--deep); font-weight:700; }
+  a { color:var(--green); font-weight:700; font-size:14px; }
+  #phone { display:none; margin:12px 20px; padding:14px 18px; border-radius:14px; background:var(--deep); color:#fff; line-height:1.6; }
+  @media (max-width:820px) { main { grid-template-columns:1fr; padding:10px 16px; } #phone { display:block; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>照片自動分類機</h1>
+  <div class="stats">
+    <div class="stat"><b id="sTotal">0</b><span>張照片</span></div>
+    <div class="stat"><b id="sCat">0</b><span>個類別</span></div>
+    <div class="stat"><b id="sDone">0</b><span>已整理</span></div>
+  </div>
+</header>
+<div id="phone">這個工具要用電腦的 Chrome 或 Edge 打開，手機不能用。先把這一頁的網址傳到你的電腦。</div>
+<main>
+  <section class="panel">
+    <div class="step">
+      <h3>① 選資料夾</h3>
+      <p>選一個放照片的資料夾，建議一次 300 張以內。瀏覽器可能會問要不要「上傳」，可以放心按：照片只在你的電腦裡處理，不會傳到我這裡。</p>
+      <button id="pick">選擇資料夾</button>
+      <input id="dirInput" type="file" webkitdirectory multiple hidden>
+    </div>
+    <div class="step">
+      <h3>② 交給 Claude 分類</h3>
+      <p>下載「分類總表」（瀏覽器問能不能下載多個檔案，選允許），全部丟進 Claude 的新對話，再貼上複製的那段話。</p>
+      <button id="dlSheets" disabled>下載分類總表</button>
+      <button id="copyAsk" class="ghost" disabled>複製要問 Claude 的話</button>
+      <p style="margin-top:8px"><a href="https://claude.ai/new" target="_blank" rel="noopener">打開 Claude ↗</a></p>
+      <div class="sheets" id="sheets"></div>
+    </div>
+    <div class="step">
+      <h3>③ 貼上 Claude 的回答</h3>
+      <textarea id="answer" placeholder="旅行：1-12, 15&#10;美食：13, 14, 16-20"></textarea>
+      <p style="margin-top:8px"><button id="go" disabled>開始整理</button></p>
+    </div>
+    <div class="step">
+      <h3>④ 存成資料夾</h3>
+      <p>選一個「新的空資料夾」，每一類會複製一份進去。原本的照片不會被移動或刪除。</p>
+      <button id="save" disabled>存到新資料夾</button>
+      <p class="note" id="saveMsg" role="status"></p>
+    </div>
+  </section>
+  <section class="panel" id="stage">
+    <div id="boxes"></div>
+    <div id="hint">選好資料夾，照片會出現在這裡</div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const PER_SHEET = 48, COLS = 8, CELL = 160;
+let photos = [];      // {file, url, el, cat}
+let cats = [];        // [{name, ids:[], el, grid, countEl}]
+let spinT = 0, spinning = false, runId = 0;
+
+$('pick').onclick = () => $('dirInput').click();
+$('dirInput').onchange = e => load([...e.target.files]);
+
+async function load(files) {
+  if (!files.length) return;
+  const my = ++runId, all = files.length;
+  const heic = files.filter(f => /\.(heic|heif)$/i.test(f.name)).length;
+  files = files.filter(f => /\.(jpe?g|png|webp|gif)$/i.test(f.name));
+  photos.forEach(p => { URL.revokeObjectURL(p.url); p.el.remove(); });
+  photos = []; cats = []; $('boxes').innerHTML = ''; $('sheets').innerHTML = '';
+  $('hint').style.display = files.length ? 'none' : 'flex';
+  $('hint').textContent = heic ? `這個資料夾有 ${heic} 張 HEIC 照片（iPhone 的格式），瀏覽器讀不到，要先轉成 JPG。` : '這個資料夾裡沒有 JPG 或 PNG 照片，換一個試試。';
+  $('saveMsg').textContent = ''; $('save').disabled = true; $('copyAsk').textContent = '複製要問 Claude 的話';
+  $('dlSheets').disabled = $('copyAsk').disabled = $('go').disabled = true;
+  $('sTotal').textContent = files.length; $('sCat').textContent = 0; $('sDone').textContent = 0;
+  let bad = 0;
+  for (const file of files) {
+    const url = await thumbURL(file);
+    if (my !== runId) return;
+    if (!url) { bad++; continue; }
+    const el = document.createElement('div');
+    el.className = 'thumb'; el.style.backgroundImage = `url(${url})`;
+    $('stage').appendChild(el);
+    photos.push({file, url, el, cat:null, a:Math.random()*Math.PI*2, r:Math.sqrt(Math.random())});
+  }
+  $('sTotal').textContent = photos.length;
+  if (!spinning) { spinning = true; spin(); }
+  await makeSheets(my);
+  if (my !== runId) return;
+  $('dlSheets').disabled = $('copyAsk').disabled = $('go').disabled = !photos.length;
+  if (heic + bad) $('saveMsg').textContent = `有 ${heic + bad} 張讀不到，已跳過（HEIC 要先轉成 JPG）。`;
+}
+
+function thumbURL(file) {
+  return new Promise(res => {
+    const img = new Image(); const src = URL.createObjectURL(file);
+    img.onload = () => {
+      const c = document.createElement('canvas'); c.width = c.height = 96;
+      const s = Math.min(img.width, img.height);
+      c.getContext('2d').drawImage(img, (img.width-s)/2, (img.height-s)/2, s, s, 0, 0, 96, 96);
+      URL.revokeObjectURL(src); c.toBlob(b => res(URL.createObjectURL(b)), 'image/jpeg', .8);
+    };
+    img.onerror = () => { URL.revokeObjectURL(src); res(''); };
+    img.src = src;
+  });
+}
+
+function spin() {
+  if (!spinning) return;
+  const st = $('stage'), H = st.clientHeight, cx = st.clientWidth/2, cy = cats.length ? H*.72 : H/2, R = Math.min(cx*.8, cats.length ? H*.25 : H*.42);
+  spinT += 0.004;
+  for (const p of photos) {
+    if (p.cat) continue;
+    const a = p.a + spinT * (1.4 - p.r);
+    p.el.style.transform = `translate(${cx + Math.cos(a)*p.r*R - 17}px, ${cy + Math.sin(a)*p.r*R*.92 - 17}px)`;
+  }
+  requestAnimationFrame(spin);
+}
+
+async function makeSheets(my) {
+  const n = Math.ceil(photos.length / PER_SHEET);
+  for (let s = 0; s < n; s++) {
+    const items = photos.slice(s*PER_SHEET, (s+1)*PER_SHEET);
+    const rows = Math.ceil(items.length / COLS);
+    const c = document.createElement('canvas'); c.width = COLS*CELL; c.height = rows*CELL + 40;
+    const g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+    g.fillStyle = '#183A2E'; g.font = 'bold 24px sans-serif';
+    g.fillText(`分類總表 ${s+1}／${n}（編號 ${s*PER_SHEET+1}～${s*PER_SHEET+items.length}）`, 12, 28);
+    for (let i = 0; i < items.length; i++) {
+      const img = await loadImg(items[i].file);
+      const x = (i%COLS)*CELL, y = Math.floor(i/COLS)*CELL + 40;
+      if (img) { const m = Math.min(img.width, img.height); g.drawImage(img, (img.width-m)/2, (img.height-m)/2, m, m, x+3, y+3, CELL-6, CELL-6); }
+      const label = String(s*PER_SHEET + i + 1);
+      g.fillStyle = 'rgba(16,32,26,.85)'; g.fillRect(x+3, y+3, 18 + label.length*14, 32);
+      g.fillStyle = '#fff'; g.font = 'bold 24px sans-serif'; g.fillText(label, x+10, y+28);
+    }
+    if (my !== runId) return;
+    const im = document.createElement('img'); im.src = c.toDataURL('image/jpeg', .85);
+    im.dataset.name = `分類總表_${s+1}.jpg`; $('sheets').appendChild(im);
+  }
+}
+function loadImg(file) {
+  return new Promise(res => { const u = URL.createObjectURL(file), i = new Image();
+    i.onload = () => { res(i); setTimeout(() => URL.revokeObjectURL(u), 0); }; i.onerror = () => res(null); i.src = u; });
+}
+
+$('dlSheets').onclick = () => [...$('sheets').querySelectorAll('img')].forEach((im, k) =>
+  setTimeout(() => { const a = document.createElement('a'); a.href = im.src; a.download = im.dataset.name; a.click(); }, k*400));
+
+$('copyAsk').onclick = async () => {
+  const txt = `我上傳了 ${$('sheets').children.length} 張「分類總表」，每一格左上角是照片編號，總共 ${photos.length} 張。
+請幫我把每一張照片分類，分成 4～8 類，類別名稱用 2～4 個中文字（例如：旅行、美食、家人朋友、寵物、截圖、文件收據）。每一個編號都要分到，而且只能分到一類。
+只回下面這種格式，一行一類，連續的編號用「-」：
+旅行：1-12, 15
+美食：13, 14, 16-20`;
+  await navigator.clipboard.writeText(txt); $('copyAsk').textContent = '已複製 ✓';
+};
+
+function parse(text) {
+  const out = [], seen = new Set();
+  for (const line of text.split(/\n/)) {
+    const m = line.match(/^\s*[-*•]?\s*\**([^：:\d*]{1,12}?)\**\s*[：:]\s*\**\s*(.+)$/);
+    if (!m) continue;
+    const ids = [];
+    for (const part of m[2].replace(/\s*[-~～–—]\s*/g, '-').split(/[,，、\s]+/)) {
+      const r = part.match(/^(\d+)\s*[-~～–]\s*(\d+)$/), one = part.match(/^(\d+)$/);
+      if (r) for (let i = +r[1]; i <= +r[2]; i++) ids.push(i); else if (one) ids.push(+one[1]);
+    }
+    const ok = ids.filter(i => i >= 1 && i <= photos.length && !seen.has(i));
+    ok.forEach(i => seen.add(i));
+    if (ok.length) out.push({name:m[1].trim(), ids:ok});
+  }
+  const rest = photos.map((_, i) => i+1).filter(i => !seen.has(i));
+  const other = out.find(c => c.name === '其他');
+  if (!out.length) return out;
+  if (rest.length) other ? other.ids.push(...rest) : out.push({name:'其他', ids:rest});
+  return out;
+}
+
+$('go').onclick = () => {
+  const next = parse($('answer').value);
+  if (!next.length) { alert('看不懂這段回答，請確認是「類別：編號」的格式。'); return; }
+  cats = next; $('go').disabled = $('save').disabled = $('pick').disabled = true; $('saveMsg').textContent = '';
+  photos.forEach(p => { p.el.getAnimations().forEach(a => a.cancel()); $('stage').appendChild(p.el); });
+  $('boxes').innerHTML = ''; $('sCat').textContent = cats.length; $('sDone').textContent = 0;
+  cats.forEach(c => {
+    const el = document.createElement('div'); el.className = 'box';
+    el.innerHTML = '<div class="t"><span></span><i>0</i></div><div class="g"></div>';
+    el.querySelector('span').textContent = c.name;
+    $('boxes').appendChild(el); c.el = el; c.grid = el.querySelector('.g'); c.countEl = el.querySelector('i'); c.n = 0;
+    c.ids.forEach(i => photos[i-1].cat = c);
+    requestAnimationFrame(() => el.classList.add('show'));
+  });
+  const order = photos.map((p, i) => i).sort(() => Math.random() - .5);
+  const gap = Math.max(4, Math.min(40, 5000 / order.length));
+  let done = 0;
+  order.forEach((i, k) => setTimeout(() => fly(photos[i], () => {
+    $('sDone').textContent = ++done; if (done === photos.length) $('go').disabled = $('save').disabled = $('pick').disabled = false;
+  }), 600 + k*gap));
+};
+
+function fly(p, cb) {
+  const st = $('stage').getBoundingClientRect();
+  const from = p.el.getBoundingClientRect();
+  const cell = document.createElement('div'); p.cat.grid.appendChild(cell);
+  const to = cell.getBoundingClientRect();
+  const x0 = from.left - st.left, y0 = from.top - st.top, x1 = to.left - st.left, y1 = to.top - st.top;
+  const mx = (x0 + x1)/2 + (Math.random()-.5)*160, my = Math.min(y0, y1) - 60 - Math.random()*80;
+  const k = to.width / 34;
+  p.el.style.transformOrigin = '0 0';
+  const anim = p.el.animate([
+    {transform:`translate(${x0}px,${y0}px) scale(1)`},
+    {transform:`translate(${mx}px,${my}px) scale(1.5)`, offset:.45},
+    {transform:`translate(${x1}px,${y1}px) scale(${k})`}
+  ], {duration:900, easing:'cubic-bezier(.5,0,.3,1)', fill:'forwards'});
+  anim.onfinish = () => {
+    cell.style.backgroundImage = `url(${p.url})`; p.el.remove();
+    p.cat.countEl.textContent = ++p.cat.n; cb();
+  };
+}
+
+$('save').onclick = async () => {
+  if (!window.showDirectoryPicker) { $('saveMsg').textContent = '這個瀏覽器不支援，請改用 Chrome 或 Edge 打開。'; return; }
+  let root;
+  try { root = await window.showDirectoryPicker({mode:'readwrite'}); }
+  catch (e) { if (e.name !== 'AbortError') $('saveMsg').textContent = '這個資料夾不能用，請新建一個空資料夾再選一次。'; return; }
+  for await (const _ of root.values()) { $('saveMsg').textContent = '這個資料夾裡有東西。請新建一個空的資料夾再選一次。'; return; }
+  $('save').disabled = $('go').disabled = $('pick').disabled = true;
+  let n = 0;
+  try {
+    for (const c of cats) {
+      const dir = await root.getDirectoryHandle(c.name.replace(/[\\/:*?"<>|.]/g, '_'), {create:true});
+      const used = new Set();
+      for (const i of c.ids) {
+        const f = photos[i-1].file, dot = f.name.lastIndexOf('.');
+        let name = f.name;
+        for (let k = 2; used.has(name.toLowerCase()); k++) name = `${f.name.slice(0, dot)} (${k})${f.name.slice(dot)}`;
+        used.add(name.toLowerCase());
+        const h = await dir.getFileHandle(name, {create:true});
+        const w = await h.createWritable(); await w.write(f); await w.close();
+        $('saveMsg').textContent = `已存 ${++n}／${photos.length} 張…`;
+      }
+    }
+    $('saveMsg').textContent = `完成！${n} 張照片已分成 ${cats.length} 個資料夾。原本的照片都還在。`;
+  } catch (e) { $('saveMsg').textContent = `存到第 ${n} 張時停住了（可能是硬碟空間不夠）。原本的照片沒有動。`; }
+  $('save').disabled = $('go').disabled = $('pick').disabled = false;
+};
+</script>
+</body>
+</html>
