@@ -1,0 +1,24 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>叫 Claude 操作 Blender｜安裝步驟</title>
+<style>*{box-sizing:border-box;margin:0}body{background:#F4F0E3;color:#173A2E;font:18px/1.7 "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}main{max-width:640px;margin:auto;padding:32px 20px 72px}h1{font-size:36px;line-height:1.3;font-weight:900}mark{background:linear-gradient(transparent 55%,#F6CF57 55%);color:inherit}h2{font-size:25px;font-weight:900;margin:44px 0 8px}p{margin:8px 0}.box{background:#173A2E;color:#F4F0E3;border-radius:18px;padding:18px;margin-top:14px}.box pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:17px}button{display:block;width:100%;border:0;border-radius:12px;background:#F6CF57;color:#173A2E;font-family:inherit;font-size:19px;font-weight:900;padding:13px;margin-bottom:14px;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #2F7A58;outline-offset:3px}.card{background:#fff;border:2px solid #173A2E;border-radius:18px;padding:16px 18px;margin-top:14px}.dl{display:block;color:inherit;font-weight:800;padding:8px 0}ul{padding-left:22px}li{margin:6px 0}small{color:#4d6a5e;font-size:15px}</style><style>video{display:block;width:100%;border-radius:18px;border:2px solid #173A2E;margin:18px 0}</style></head><body><main><h1>用講的<br><mark>叫 Claude 操作軟體</mark></h1>
+<p>這杯珍奶是 Claude 自己操作 Blender 做的，我沒碰滑鼠。照下面 4 段貼給 Claude Code，你也可以做一杯。</p>
+<video src="boba.mp4" autoplay loop muted playsinline></video>
+<div class="card"><b>開始之前</b><ul><li>要用電腦版的 Claude Code，要付費方案。</li><li>要先裝好 Blender，免費，從官網下載：<a href="https://www.blender.org/download/">blender.org</a></li><li>Python 和 Git 也要有，沒有的話，第 1 段會告訴你去哪裡拿。</li><li>我做了兩次，花 18 分鐘和 11 分鐘，中途會用掉不少額度，第一次先做小一點的東西。</li></ul></div>
+<h2>1. 先檢查電腦</h2><div class="box"><button data-c="p0">複製第 1 段</button><pre id="p0">幫我檢查這台電腦：有沒有 Python 3.10 以上、Git 和 Blender 4.2 以上？只檢查，不要安裝。缺哪一個告訴我官方下載網址，我自己裝。</pre></div>
+<h2>2. 裝工具</h2><p>工具叫 CLI-Anything，免費、開源。</p><div class="box"><button data-c="p1">複製第 2 段</button><pre id="p1">幫我裝 CLI-Anything 的 Blender 工具，官方專案是 github.com/HKUDS/CLI-Anything。
+1. 先看過它的安裝檔，用白話告訴我會裝什麼、裝在哪裡，我說好再裝。
+2. 指令是：pip install git+https://github.com/HKUDS/CLI-Anything.git#subdirectory=blender/agent-harness
+3. 裝完確認 cli-anything-blender --help 跑得起來，也確認它找得到我的 Blender。找不到就幫我只在這次工作設定路徑。
+4. 讀一下官方的 skills/cli-anything-blender/SKILL.md，之後照它的用法操作。</pre></div>
+<h2>3. 我踩過的坑</h2><p>先貼這段，可以少重做好幾次。</p><div class="box"><button data-c="p2">複製第 3 段</button><pre id="p2">操作的時候注意這 6 件事：
+1. render execute 只會寫好腳本，不會出圖。要再用 Blender 執行那支腳本：路徑用正斜線、加引號，找不到 blender 就用完整路徑。
+2. 就算顯示成功，也要確認圖檔真的存在、是剛剛產生的。
+3. object set 的數值有負數時，前面加 --，例如 object set -- 11 location -0.01,0.6,0.2
+4. 任何一步出錯就停下來，不要繼續，不然後面的編號會全部錯位。
+5. 先算小張、低品質的圖來看，滿意了再算大張。
+6. 工具沒有玻璃材質，透明的東西只能調低 alpha。背景預設很暗，要自己放淺色的背景和燈光。
+要動畫的話，先存成一張一張的 PNG，再合成影片。</pre></div>
+<h2>4. 叫它做珍奶</h2><p>「珍珠奶茶」換成你想做的東西。</p><div class="box"><button data-c="p3">複製第 4 段</button><pre id="p3">用 cli-anything-blender 幫我做一杯珍珠奶茶，要看得到珍珠和粗吸管，算成一張圖。
+做完自己打開圖看，不像就改，像樣才停：背景乾淨、光線夠、杯子透得出珍珠。</pre></div>
+<h2>想換成別的軟體</h2><ul><li>官方清單有七十幾個，剪聲音的 Audacity、畫流程圖的 Draw.io 都有：<a href="https://github.com/HKUDS/CLI-Anything">github.com/HKUDS/CLI-Anything</a></li><li>我只測過 Blender，其他的還沒測，好不好用要自己試。</li><li>那個軟體要先裝在你電腦裡。</li></ul>
+<h2>裝之前先知道</h2><ul><li>這是別人做的工具，不是 Claude 官方的。它問要不要執行指令時，看不懂就先問它「這行在做什麼」。</li><li>如果改用官方的 cli-hub 來裝，它預設會回傳使用統計，不想要就叫 Claude 先設定 CLI_HUB_NO_ANALYTICS=1。</li><li>它做出來的是簡單的 3D，不是專業等級。</li></ul>
+<p style="margin-top:44px"><b>@jiangyuri.ai</b><br>每週教你一招</p><small>2026 年 12 月 30 日用 Windows 11、Blender 5.2 測試。Mac 沒測過。之後畫面和指令可能會變。</small></main><script>document.querySelectorAll('button').forEach(b=>b.onclick=async()=>{const e=document.getElementById(b.dataset.c),t=b.textContent;let ok=false;try{await navigator.clipboard.writeText(e.textContent);ok=true}catch(_){const r=document.createRange();r.selectNodeContents(e);const s=getSelection();s.removeAllRanges();s.addRange(r);ok=document.execCommand('copy')}b.textContent=ok?'複製好了 ✓':'請長按下面文字複製';setTimeout(()=>b.textContent=t,2000)})</script></body></html>
