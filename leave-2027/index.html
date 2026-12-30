@@ -1,0 +1,61 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2027 特休怎麼請，放最多天</title><meta name="description" content="輸入你有幾天特休，直接看 2027 年怎麼請最划算。免費，不用登入。"><meta property="og:title" content="2027 特休怎麼請，放最多天"><meta property="og:description" content="輸入幾天特休，整年最划算的請法直接亮出來。">
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#0C211A;color:#F4F0E3;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.5;-webkit-tap-highlight-color:transparent}
+main{max-width:620px;margin:0 auto;padding:26px 18px 60px}
+h1{font-size:min(29px,7.1vw);line-height:1.25;margin:0 0 4px;font-weight:900}h1 b{color:#F2CB57}.sub{color:#A9C2B5;margin:0 0 16px;font-size:16px}
+.ctl{position:sticky;top:0;z-index:5;background:#0C211AF5;margin:0 -18px;padding:12px 18px 14px;border-bottom:1px solid #24483A}
+.big{display:flex;align-items:baseline;justify-content:center;gap:7px;font-weight:900;font-size:min(24px,6vw);white-space:nowrap}.big b{font-size:64px;line-height:1;font-variant-numeric:tabular-nums}.big .a{color:#FF8A5C}.big .c{color:#F2CB57}
+input[type=range]{width:100%;height:44px;margin:4px 0 0;accent-color:#FF8A5C;cursor:pointer}
+.row{display:flex;gap:8px;margin-top:4px}.row button{flex:1;min-height:44px}
+button{font:inherit;font-weight:800;border:2px solid #3A6553;background:transparent;color:#F4F0E3;border-radius:12px;padding:8px 10px;cursor:pointer}button.on{background:#F2CB57;border-color:#F2CB57;color:#0C211A}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #F2CB57;outline-offset:2px}
+.yr{display:flex;align-items:center;gap:10px;margin:14px 0 6px;font-size:16px;color:#A9C2B5;flex-wrap:wrap}select{font:inherit;font-weight:700;min-height:44px;border-radius:10px;border:2px solid #3A6553;background:#15362A;color:#F4F0E3;padding:4px 10px}
+.plan{display:grid;gap:10px;margin:14px 0 26px}.p{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;align-items:center;background:#15362A;border-radius:14px;padding:12px 16px}.p .n{grid-row:1/3;font-weight:900;font-size:38px;color:#F2CB57;line-height:1;min-width:86px;text-align:center}.p .n small{font-size:16px}.p .t{font-weight:900;font-size:19px}.p .d{color:#FFB092;font-size:16px}.p .d i{font-style:normal;color:#A9C2B5}
+.cal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 12px}.m h3{font-size:16px;margin:0 0 4px;color:#A9C2B5}.g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:3px}.g span{aspect-ratio:1;display:grid;place-items:center;font-size:11px;font-variant-numeric:tabular-nums;color:#7E9A8C}
+.g .w{color:#5F7C6E}.g .h{color:#F2CB57;font-weight:900}.g .in{background:#F2CB57;color:#0C211A;font-weight:800;animation:in .35s both}.g .lv{background:#FF7A47;color:#2A0D02;font-weight:900;animation:in .35s both}.g .s{border-radius:50% 0 0 50%}.g .e{border-radius:0 50% 50% 0}.g .s.e{border-radius:50%}
+@keyframes in{from{transform:scale(.3);opacity:0}}@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.key{display:flex;gap:16px;margin:0 0 14px;font-size:15px;color:#A9C2B5}.key i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-2px}
+.act{display:grid;gap:10px;margin:28px 0}.act button{min-height:54px;font-size:18px;background:#F2CB57;border-color:#F2CB57;color:#0C211A}.act button+button{background:transparent;color:#F4F0E3;border-color:#3A6553}
+.note{color:#A9C2B5;font-size:15px}.note li{margin:4px 0}details{background:#15362A;border-radius:14px;padding:12px 16px;margin:16px 0}summary{font-weight:900;cursor:pointer;min-height:32px}pre{white-space:pre-wrap;font:inherit;margin:10px 0}a{color:#F2CB57}
+@media(max-width:380px){.cal{grid-template-columns:repeat(2,1fr)}.big{font-size:20px}}
+</style></head><body><main>
+<h1>2027 特休<b>怎麼請，放最多天</b></h1><p class="sub">拉一下，最划算的請法會亮起來</p>
+<div class="ctl"><div class="big" aria-live="polite"><span>請</span><b class="a" id="a">7</b><span>天，連休</span><b class="c" id="c">0</b><span>天</span></div>
+<input type="range" id="n" min="1" max="20" value="7" aria-label="要請幾天特休"><div class="row"><button data-m="sum" class="on">加起來最多</button><button data-m="one">一次放最長</button></div></div>
+<label class="yr">不知道有幾天？我做滿 <select id="y"><option value="">選年資</option><option value="3">半年</option><option value="7">1 年</option><option value="10">2 年</option><option value="14">3～4 年</option><option value="15">5～9 年</option><option value="16">10 年</option></select></label>
+<div class="plan" id="plan"></div><div class="key"><span><i style="background:#FF7A47"></i>要請假</span><span><i style="background:#F2CB57"></i>連休</span><span style="color:#F2CB57;font-weight:900">黃字＝國定假日</span></div><div class="cal" id="cal"></div>
+<div class="act"><button id="copy">複製假單給主管</button><button id="share">複製我的請法連結</button></div>
+<details><summary>想做一個自己的？跟 Claude 說這段</summary><pre id="pr">幫我做一個手機看的網頁：我輸入有幾天特休，它算出 2027 年台灣怎麼請假，連休天數加起來最多。
+假日用行政院人事行政總處公告的 116 年辦公日曆表，先列出來讓我核對，再開始做。
+要請的日子和連休的日子，用不同顏色標在整年的月曆上。做完自己用 5 天、7 天、10 天各測一次，確認沒有重複算。</pre><button id="cp2">複製這段</button></details>
+<ul class="note"><li>假日依 <a href="https://www.dgpa.gov.tw/">行政院人事行政總處</a> 116 年辦公日曆表，2026 年 12 月 30 日核對。</li><li>這是公務機關的日曆，週休二日的公司大多一樣。輪班、排班的人，以公司的班表為準。</li><li>特休天數照勞基法第 38 條；滿 10 年起每年多 1 天，最多 30 天。</li><li>「連休」有算進原本的週末和國定假日。已經過去的日子不會算。</li></ul>
+<p><b>@jiangyuri.ai</b>　每週教你一招</p></main>
+<script>
+const H={'1-1':'元旦','2-4':'小年夜','2-5':'除夕','2-6':'春節','2-7':'春節','2-8':'春節','2-9':'春節補假','2-10':'春節補假','2-28':'228','3-1':'228 補假','4-4':'兒童節','4-5':'清明節','4-6':'兒童節補假','4-30':'勞動節補假','5-1':'勞動節','6-9':'端午節','9-15':'中秋節','9-28':'教師節','10-10':'國慶日','10-11':'國慶補假','10-25':'光復節','12-24':'行憲紀念日補假','12-25':'行憲紀念日','12-31':'2028 元旦補假'};
+const Q=new URLSearchParams(location.search),$=i=>document.getElementById(i),W='日一二三四五六',DAY=864e5,T0=Date.UTC(2027,0,1),N=367;
+const D=[...Array(N)].map((_,i)=>{const d=new Date(T0+i*DAY),y=d.getUTCFullYear(),k=(d.getUTCMonth()+1)+'-'+d.getUTCDate(),w=d.getUTCDay();return{i,y,m:d.getUTCMonth()+1,d:d.getUTCDate(),w,h:y==2027?H[k]:(k=='1-1'?'元旦':''),off:w==0||w==6||(y==2027&&!!H[k])||(y==2028&&k=='1-1')}});
+const now=new Date(),td=Q.get('d')?Date.parse(Q.get('d')):Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()),FROM=Math.max(0,Math.round((td-T0)/DAY)+1);
+const R=[];for(let i=0;i<N;i++)if(D[i].off){let j=i;while(j+1<N&&D[j+1].off)j++;if(i>=FROM)R.push([i,j]);i=j}
+const gap=(a,b)=>R[b][0]-R[a][1]-1;
+function cand(i){const o=[];let c=0;for(let j=i+1;j<R.length;j++){c+=gap(j-1,j);if(c>20)break;o.push({i,j,c,l:R[j][1]-R[i][0]+1})}return o}
+const C=R.map((_,i)=>cand(i));
+function best(n,ban){const f=Array.from({length:R.length+1},()=>Array(n+1).fill(0)),g=Array.from({length:R.length+1},()=>Array(n+1).fill(null));
+ for(let i=R.length-1;i>=0;i--)for(let k=0;k<=n;k++){f[i][k]=f[i+1][k];if(ban&&i>=ban.i&&i<=ban.j)continue;for(const x of C[i])if(x.c<=k&&!(ban&&x.i<=ban.j&&x.j>=ban.i)){const v=x.l-.01*x.c-.001+f[x.j+1][k-x.c];if(v>f[i][k]+1e-9){f[i][k]=v;g[i][k]=x}}}
+ const o=[];let i=0,k=n;while(i<R.length){const x=g[i][k];if(x&&f[i][k]>f[i+1][k]+1e-9){o.push(x);k-=x.c;i=x.j+1}else i++}return o}
+function plan(n,m){if(m=='sum')return best(n);let b=null;for(const a of C)for(const x of a)if(x.c<=n&&(!b||x.l>b.l||(x.l==b.l&&x.c<b.c)))b=x;if(!b)return[];return[b,...best(n-b.c,b)].sort((a,b)=>a.i-b.i)}
+const md=x=>x.m+'/'+x.d,mw=x=>md(x)+'（'+W[x.w]+'）';
+const leaves=x=>{const o=[];for(let i=R[x.i][0];i<=R[x.j][1];i++)if(!D[i].off)o.push(D[i]);return o};
+function name(x){const s=[];for(let i=R[x.i][0];i<=R[x.j][1];i++){const h=(D[i].h||'').replace(/ ?補假$/,'');if(h&&!s.includes(h))s.push(h)}if(s.includes('春節'))return'春節';if(s.includes('2028 元旦'))return'跨年';return s.length?s.join('＋'):'平常的週末'}
+function group(a){const o=[];for(const x of a){const l=o[o.length-1];l&&l[l.length-1].i+1==x.i?l.push(x):o.push([x])}return o.map(l=>l.length>1?mw(l[0])+'～'+mw(l[l.length-1]):mw(l[0])).join('、')}
+let mode=Q.get('m')=='one'?'one':'sum',cur=[],tm;
+function draw(){const n=+$('n').value;cur=plan(n,mode);const tot=cur.reduce((s,x)=>s+x.l,0),used=cur.reduce((s,x)=>s+x.c,0);
+ $('a').textContent=n;const st=+$('c').textContent,t1=performance.now();clearInterval(tm);tm=setInterval(()=>{const p=Math.min(1,(performance.now()-t1)/350);$('c').textContent=Math.round(st+(tot-st)*p);if(p==1)clearInterval(tm)},16);
+ $('plan').innerHTML=cur.map(x=>`<div class="p"><div class="n">${x.l}<small> 天</small></div><div class="t">${name(x)}　${md(D[R[x.i][0]])}～${md(D[R[x.j][1]])}</div><div class="d">請 ${x.c} 天：${group(leaves(x))}</div></div>`).join('')+(n>used?`<div class="p"><div class="n">${n-used}<small> 天</small></div><div class="t">留著備用</div><div class="d"><i>臨時有事或看醫生時再請</i></div></div>`:'');
+ const inn={},lv={},s={},e={};cur.forEach(x=>{s[R[x.i][0]]=e[R[x.j][1]]=1;for(let i=R[x.i][0];i<=R[x.j][1];i++)(D[i].off?inn:lv)[i]=1});
+ $('cal').innerHTML=[...Array(12)].map((_,m)=>{const a=D.filter(x=>x.y==2027&&x.m==m+1);return`<div class="m"><h3>${m+1} 月</h3><div class="g">${'<span></span>'.repeat(a[0].w)}${a.map(x=>{const on=inn[x.i]||lv[x.i];return`<span ${x.h?`title="${x.h}"`:''} style="animation-delay:${(x.i%31)*8}ms" class="${lv[x.i]?'lv':inn[x.i]?'in':x.h?'h':x.off?'w':''}${on&&(s[x.i]||x.w==0||x.d==1)?' s':''}${on&&(e[x.i]||x.w==6||x.i==a[a.length-1].i)?' e':''}">${x.d}</span>`}).join('')}</div></div>`}).join('');
+ document.querySelectorAll('[data-m]').forEach(b=>{b.classList.toggle('on',b.dataset.m==mode);b.setAttribute('aria-pressed',b.dataset.m==mode)})}
+$('n').oninput=()=>{$('y').value='';draw()};$('y').onchange=e=>{if(e.target.value){$('n').value=e.target.value;draw()}};document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;draw()});
+async function cp(b,t){const o=b.dataset.o||(b.dataset.o=b.textContent);try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}b.textContent='複製好了 ✓';setTimeout(()=>b.textContent=o,1600)}
+$('copy').onclick=e=>cp(e.target,'主管好，我想先排今年的特休：\n'+cur.map(x=>`・${group(leaves(x))}，共 ${x.c} 天`).join('\n')+'\n工作我會提前交接好，再麻煩您看一下，謝謝。');
+$('share').onclick=e=>cp(e.target,location.origin+location.pathname+'?n='+$('n').value+'&m='+mode);$('cp2').onclick=e=>cp(e.target,$('pr').textContent);
+if(+Q.get('n')>0)$('n').value=Q.get('n');draw();
+</script></body></html>
