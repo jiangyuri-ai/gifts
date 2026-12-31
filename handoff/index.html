@@ -1,0 +1,18 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Claude 交接範本｜換新對話也接得上</title>
+<style>*{box-sizing:border-box;margin:0}body{background:#F4F0E3;color:#173A2E;font:18px/1.7 "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}main{max-width:640px;margin:auto;padding:32px 20px 72px}h1{font-size:36px;line-height:1.3;font-weight:900}mark{background:linear-gradient(transparent 55%,#F6CF57 55%);color:inherit}h2{font-size:25px;font-weight:900;margin:44px 0 8px}p{margin:8px 0}.box{background:#173A2E;color:#F4F0E3;border-radius:18px;padding:18px;margin-top:14px}.box pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:17px}button{display:block;width:100%;border:0;border-radius:12px;background:#F6CF57;color:#173A2E;font-family:inherit;font-size:19px;font-weight:900;padding:13px;margin-bottom:14px;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #2F7A58;outline-offset:3px}.card{background:#fff;border:2px solid #173A2E;border-radius:18px;padding:16px 18px;margin-top:14px}.dl{display:block;color:inherit;font-weight:800;padding:8px 0}ul{padding-left:22px}li{margin:6px 0}small{color:#4d6a5e;font-size:15px}</style></head><body data-app="cc" data-pc><main><h1>關掉之前，先交接<br><mark>新的對話也接得上</mark></h1>
+<p>對話越長，你每說一句，Claude 要重讀的就越多。做完一件事就換新的對話，用下面兩句接起來。</p>
+<div class="card"><b>開始之前</b><ul><li>交接檔會存在你打開的那個資料夾。</li><li>舊的對話不用刪，漏掉什麼還能回去找。</li></ul></div>
+<h2>1. 關掉之前，貼這句</h2><div class="box"><button data-c="p1">複製這一句</button><pre id="p1">把這次做到哪、決定了什麼、下一步是什麼，寫成 交接.md，讓下一個對話看完就能接著做。</pre></div>
+<h2>2. 開新的對話，貼這句</h2><p>要選同一個資料夾，它才找得到交接檔。</p><div class="box"><button data-c="p2">複製這一句</button><pre id="p2">先讀 交接.md，跟我說你看到做到哪、下一步是什麼。我說可以，你再開始。</pre></div>
+<h2>事情很多？用完整版</h2><p>代替第 1 句，寫得比較仔細。</p><div class="box"><button data-c="p3">複製完整範本</button><pre id="p3">把這次的對話寫成 交接.md，照這幾段寫：
+1. 要做什麼：一兩句
+2. 做到哪：完成的檔案、檢查過什麼、還沒檢查什麼
+3. 決定了什麼：我說過的決定，把原話也寫上，註明不要改回去
+4. 你自己選的：我沒指定、可以改的
+5. 還缺什麼：等我給的資料，不要自己編
+6. 下一步：照順序列
+密碼和客戶個資不要寫進去。</pre></div>
+<h2>什麼時候該換新的對話</h2><ul><li>一件事做完，要做另一件。</li><li>中間離開很久，回來要繼續。</li><li>它開始忘記你前面說過的話。</li></ul>
+<h2>我量到的數字</h2><ul><li>同一個對話，第 1 句它讀了約 9.2 萬個 token（AI 讀的字量）。</li><li>後來我只回「可以用」三個字，它讀了約 42.2 萬。</li><li>重讀的部分有快取，算得比較便宜，但不是免費。你能省多少，要看你平常聊多長。</li></ul>
+<h2>先知道這件事</h2><p>交接檔沒寫到的，新的對話就不知道。關掉之前自己看一次。</p>
+<p style="margin-top:44px"><b>@jiangyuri.ai</b><br>每週教你一招</p><small>2026 年 12 月測試。數字來自我自己的 Claude Code 紀錄。說明參考 Claude Code 官方文件：code.claude.com/docs/en/costs</small></main><script src="../g.js"></script></body></html>
