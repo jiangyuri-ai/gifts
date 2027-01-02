@@ -1,0 +1,66 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>叫 Claude 自己吵一架｜三個人幫你開會</title>
+<style>*{box-sizing:border-box;margin:0}body{background:#F4F0E3;color:#173A2E;font:18px/1.7 "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}main{max-width:640px;margin:auto;padding:32px 20px 72px}h1{font-size:36px;line-height:1.3;font-weight:900}mark{background:linear-gradient(transparent 55%,#F6CF57 55%);color:inherit}h2{font-size:25px;font-weight:900;margin:44px 0 8px}p{margin:8px 0}.box{background:#173A2E;color:#F4F0E3;border-radius:18px;padding:18px;margin-top:14px}.box pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:17px}button{display:block;width:100%;border:0;border-radius:12px;background:#F6CF57;color:#173A2E;font-family:inherit;font-size:19px;font-weight:900;padding:13px;margin-bottom:14px;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #2F7A58;outline-offset:3px}.card{background:#fff;border:2px solid #173A2E;border-radius:18px;padding:16px 18px;margin-top:14px}.dl{display:block;color:inherit;font-weight:800;padding:8px 0}ul{padding-left:22px}li{margin:6px 0}small{color:#4d6a5e;font-size:15px}</style></head><body><main><h1>難決定的事<br><mark>讓 3 個 Claude 吵</mark></h1>
+<p>衝衝找機會、煞車找風險、算盤算錢和時間。吵完由主席選一個，再告訴你這週先做哪一步。</p>
+<h2>1. 最快的用法：貼這段</h2><p>手機、電腦都能用，貼進 Claude 的對話就好。第一行換成你的事，數字寫越清楚越好。</p><div class="box"><button data-c="p1">複製這一段</button><pre id="p1">我有一件事很難決定：（寫你的情況，把數字也寫進去）
+
+先不要給我建議，幫我開一場會。三個人：
+「衝衝」只找機會，「煞車」只找風險，「算盤」只算錢和時間。
+1. 每人先各講 3 點，都要用我給的數字，推測的要寫「估」。
+2. 每個人反駁另一個人最強的那一點，被說服就承認。
+3. 最後主席只能選一個，不准說「各有優缺點」。再告訴我：什麼情況結論會翻盤、這週先做哪一步。</pre></div>
+<h2>2. 常常用？裝成 Skill</h2><p>要用電腦上的 Claude Code（付費方案才有）。貼一次就裝好，以後打 /council 加上你的事。三個人會分開想，看不到彼此的答案。</p><div class="box"><button data-c="p2">複製整段，貼給 Claude Code</button><pre id="p2">請幫我建立一個個人 Skill，讓每個專案都能用，存成 ~/.claude/skills/council/SKILL.md。已經有同名的就先停下來問我，不要覆蓋。內容照抄下面，從第一個 --- 開始，不要改字：
+
+---
+name: council
+description: 開會。遇到難決定的事，叫三個立場不同的顧問各自想、互相反駁，最後由主席給一個結論。當使用者說「開會」「幫我開會決定」「叫他們吵一架」「/council」，或拿一件猶豫很久的事來問該選哪個時使用。
+---
+
+# 開會（/council）
+
+使用者拿一件難決定的事來。你的工作不是附和他，是讓三個立場不同的人真的吵過，再給他**一個**結論。
+
+## 步驟 1：先看資料夠不夠
+少了會改變答案的資訊，才問，最多 3 題，一次問完。夠了就直接開會，不要拖。他答不出來也照開，把假設寫清楚。
+把你知道的事實整理成「案情」，用使用者自己給的數字，不要自己補數字。
+
+## 步驟 2：三個人各自想（不能先看到別人的答案）
+能開子代理（Agent 工具）就同時開三個，每人給同一份案情和自己的立場；不能開就自己輪流扮演，寫完一個才寫下一個。
+
+- **衝衝**：找機會，專門替使用者心裡想做的那個選項說話。最好的情況會怎樣？不做會錯過什麼？
+- **煞車**：找風險。最可能怎麼失敗？最壞會賠掉什麼，救不救得回來？
+- **算盤**：只看現實。錢、時間、人力夠不夠？這個月真的做得到的是哪一步？
+
+每人 3 點以內，每點都要扣著案情，不講「要審慎評估」這種對誰都成立的話。推測的數字要標「估」。
+
+**第一輪三個人結論都一樣，就不算吵過**：叫衝衝改成全力替另一個選項辯護，再往下走。「有條件才做」也算同一邊。
+
+## 步驟 3：互相反駁一輪
+把三個人的意見互相給對方看（有開子代理就叫回原本那三個）。每個人挑另一個人**最強**的那一點來反駁，不挑軟的，三個人不要都打同一點：衝衝打算盤、煞車打衝衝、算盤打煞車。被說服就要認，寫出「這點我改變看法」，沒被說服也照實寫。
+最後每人補一句：我們三個都漏掉了什麼？
+
+## 步驟 4：主席收尾
+照這個格式給使用者，全部 400 字以內，想看完整吵架過程再說：
+
+**這場會在吵什麼**（一句）
+
+| 誰 | 一句話立場 | 被誰說服了什麼 |
+|---|---|---|
+
+**最關鍵的一擊**：整場最有用的那句話，是誰說的
+
+**主席結論**：選一個，不准說「各有優缺點」。加上把握程度（高／中／低）
+
+**什麼情況會翻盤**：出現什麼事實，結論就反過來（1～2 個）
+
+**這週先做這一步**：花最少錢、最快知道答案的一件事
+
+## 規矩
+- 使用者已經有偏好時，主席要特別檢查那個偏好，不要順著他。
+- 投資、醫療、法律的事，專業判斷交給專業的人，寫清楚該問誰、問什麼；其他部分照樣給結論。
+- 用繁體中文、台灣用語，不用專有名詞。
+</pre></div>
+<ul><li>它會問你能不能建立檔案，看一下沒問題再同意。</li><li>裝好後開一個新的對話才會生效。</li><li>一次大約 2 分鐘，比直接問多用很多用量，留給真的難決定的事。</li></ul>
+<h2>什麼事適合拿來吵</h2><ul><li>要不要換工作、接案、創業</li><li>要不要買、要不要租、要不要搬</li><li>兩個方案選哪一個</li></ul>
+<h2>我試過的結果</h2><ul><li>例子：存款 80 萬，朋友找你頂早餐店，要不要辭職？（人物是虛構的）</li><li>直接問 Claude，結論也是先別辭職。</li><li>開會多了三樣：誰被誰說服、什麼情況會翻盤、這週先做哪一步。</li></ul>
+<h2>先知道這件事</h2><p>三個人都是同一個 Claude，不是三個專家。寫「估」的數字是它猜的，要換成你自己的。醫療、法律、投資的事，還是要問專業的人。</p>
+<p style="margin-top:44px"><b>@jiangyuri.ai</b><br>每週教你一招</p><small>2027 年 1 月測試。開會的點子來自網路上的「Claude Council」，角色和內容是我自己寫的。</small></main><script src="../g.js"></script></body></html>
