@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>阿姨滷味攤 點餐</title>
+<style>
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;background:#fff6e6;color:#2b1608;font-size:26px;line-height:1.3}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid #1769c2;outline-offset:2px}
+header{background:#8f1d12;color:#fff;padding:16px 18px}
+h1{font-size:34px}
+header p{font-size:22px}
+main{max-width:560px;margin:auto;padding:12px 12px 170px}
+.item{display:flex;align-items:center;justify-content:space-between;background:#fff;border:3px solid #ecd8b8;border-radius:16px;padding:10px 12px;margin-bottom:10px}
+.item.on{border-color:#c0281a;background:#fff0ea}
+.name{font-size:32px;font-weight:800;white-space:nowrap}
+.price{font-size:25px;color:#7a3a12;font-weight:700}
+.step{display:flex;align-items:center;flex:none}
+.step button{width:60px;height:60px;border-radius:14px;font-size:40px;font-weight:800;line-height:1;background:#c0281a;color:#fff}
+.step .minus{background:#ead9be;color:#2b1608}
+.step .minus:disabled{opacity:.35}
+.qty{width:52px;text-align:center;font-size:36px;font-weight:800}
+h2{font-size:30px;margin:22px 0 10px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts button{min-height:72px;border-radius:16px;border:3px solid #dcc39a;background:#fff;font-size:30px;font-weight:800}
+.opts button[aria-pressed=true]{background:#c0281a;border-color:#c0281a;color:#fff}
+.need h2{color:#c0281a}
+.need .opts button{border-color:#c0281a}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:3px solid #ecd8b8;padding:10px 14px calc(12px + env(safe-area-inset-bottom))}
+.bar>div{max-width:560px;margin:auto}
+.sum{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;margin-bottom:8px}
+.sum b{font-size:42px;color:#c0281a}
+.go{display:block;width:100%;min-height:72px;border-radius:16px;background:#1d6b3a;color:#fff;font-size:32px;font-weight:800}
+.go:disabled{background:#cfc6b8;color:#5b5147}
+/* 給阿姨看的畫面 */
+#aunt{max-width:560px;margin:auto;padding:12px 14px 30px;background:#fff;min-height:100vh}
+.total{position:sticky;top:0;background:#8f1d12;color:#fff;border-radius:18px;text-align:center;padding:8px;font-size:30px;font-weight:800}
+.total b{display:block;font-size:84px;line-height:1.05}
+.flavor{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.flavor div{border-radius:14px;padding:8px;text-align:center;font-size:32px;font-weight:800;background:#eee6d8;color:#5b5147}
+.flavor .yes{background:#ffd84d;color:#2b1608}
+.flavor .spicy{grid-column:1/-1;background:#ffd84d;color:#2b1608;font-size:42px}
+.line{display:flex;align-items:baseline;border-bottom:3px solid #e6dccb;padding:9px 2px;font-weight:800;white-space:nowrap}
+.line .n{font-size:36px;flex:1}
+.line .q{font-size:42px;color:#c0281a;width:92px}
+.line .s{font-size:27px;width:92px;text-align:right}
+.count{font-size:28px;font-weight:800;padding:10px 2px 18px;text-align:right}
+.two{display:grid;gap:12px}
+.back{width:100%;min-height:68px;border-radius:16px;background:#ead9be;font-size:30px;font-weight:800}
+.ask{background:#fff0ea;border:4px solid #c0281a;border-radius:18px;padding:14px;display:grid;gap:12px;text-align:center;font-size:32px;font-weight:800}
+.ask .go{background:#c0281a}
+</style>
+</head>
+<body>
+<script>
+// ====== 要改菜單，只改這一段：品名 空一格 價錢，一行一樣 ======
+const 店名 = "阿姨滷味攤";
+const 菜單 = `
+豆干 15
+海帶 15
+滷蛋 15
+米血 20
+百頁豆腐 25
+貢丸 20
+甜不辣 20
+雞翅 35
+鴨翅 30
+王子麵 20
+高麗菜 30
+花椰菜 35
+`;
+const 辣度 = ["不辣", "小辣", "中辣", "大辣"];
+const 加料 = ["蔥花", "酸菜"];
+// ====== 以下不用動 ======
+</script>
+
+<div id="order">
+  <header><h1 id="shop"></h1><p>按 ＋ 選你要的</p></header>
+  <main>
+    <div id="list"></div>
+    <section id="spicyBox"><h2 id="spicyTitle">要多辣？</h2><div class="opts" id="spicy"></div></section>
+    <h2>要加嗎？（要就按）</h2><div class="opts" id="extra"></div>
+  </main>
+  <div class="bar"><div>
+    <div class="sum"><span id="cnt"></span><b id="sum"></b></div>
+    <button class="go" id="done"></button>
+  </div></div>
+</div>
+
+<div id="aunt" hidden>
+  <div class="total">總共<b id="aTotal"></b></div>
+  <div class="flavor" id="aFlavor"></div>
+  <div id="aLines"></div>
+  <div class="count" id="aCount"></div>
+  <div class="two" id="aBtns">
+    <button class="back" id="back">回去改</button>
+    <button class="go" id="next">好了，換下一位</button>
+  </div>
+  <div class="ask" id="ask" hidden>
+    <span>這一單要清掉嗎？</span>
+    <button class="go" id="yes">清掉，換下一位</button>
+    <button class="back" id="no">先不要</button>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const items = 菜單.trim().split("\n").map(l => l.trim()).filter(Boolean).map(l => {
+  const m = l.match(/^(.+?)\s+(\d+)$/);
+  if (!m) { alert("菜單這一行看不懂：" + l); throw new Error(l); }
+  return { name: m[1], price: Number(m[2]) };
+});
+const KEY = "滷味點單";
+const empty = () => ({ qty: items.map(() => 0), spicy: null, extra: 加料.map(() => false), view: "order" });
+// 不小心重新整理時，這一單還在；菜單改過就重來
+const sign = JSON.stringify([items, 辣度, 加料]);
+let s = empty();
+try { const o = JSON.parse(sessionStorage.getItem(KEY)); if (o && o.sign === sign) s = o.s; } catch (e) {}
+
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+$("shop").textContent = 店名;
+
+const rows = items.map((it, i) => {
+  const row = el("div", "item"), info = el("div"), step = el("div", "step");
+  info.append(el("div", "name", it.name), el("div", "price", it.price + " 元"));
+  const minus = el("button", "minus", "－"), q = el("span", "qty"), plus = el("button", "plus", "＋");
+  minus.setAttribute("aria-label", it.name + " 少一份");
+  plus.setAttribute("aria-label", it.name + " 多一份");
+  minus.onclick = () => { s.qty[i] = Math.max(0, s.qty[i] - 1); draw(); };
+  plus.onclick = () => { s.qty[i] = Math.min(99, s.qty[i] + 1); draw(); };
+  step.append(minus, q, plus); row.append(info, step); $("list").append(row);
+  return { row, q, minus };
+});
+const spicyBtns = 辣度.map(n => { const b = el("button", "", n); b.onclick = () => { s.spicy = n; draw(); }; $("spicy").append(b); return b; });
+const extraBtns = 加料.map((n, i) => { const b = el("button"); b.onclick = () => { s.extra[i] = !s.extra[i]; draw(); }; $("extra").append(b); return b; });
+
+const total = () => items.reduce((t, it, i) => t + it.price * s.qty[i], 0);
+const count = () => s.qty.reduce((a, b) => a + b, 0);
+
+function draw() {
+  rows.forEach((r, i) => { r.q.textContent = s.qty[i]; r.minus.disabled = !s.qty[i]; r.row.classList.toggle("on", s.qty[i] > 0); });
+  spicyBtns.forEach((b, i) => b.setAttribute("aria-pressed", s.spicy === 辣度[i]));
+  extraBtns.forEach((b, i) => { b.setAttribute("aria-pressed", s.extra[i]); b.textContent = (s.extra[i] ? "✓ 要" : "加") + 加料[i]; });
+  if (s.spicy) { $("spicyBox").classList.remove("need"); $("spicyTitle").textContent = "要多辣？"; }
+  $("cnt").textContent = "共 " + count() + " 份";
+  $("sum").textContent = total() + " 元";
+  $("done").disabled = !count();
+  $("done").textContent = count() ? "點好了，給阿姨看" : "還沒點東西";
+
+  const aunt = s.view === "aunt";
+  $("order").hidden = aunt; $("aunt").hidden = !aunt;
+  if (aunt) {
+    $("aTotal").textContent = total() + " 元";
+    $("aFlavor").replaceChildren(el("div", "spicy", s.spicy),
+      ...加料.map((n, i) => el("div", s.extra[i] ? "yes" : "", (s.extra[i] ? "要" : "不要") + n)));
+    $("aLines").replaceChildren(...items.flatMap((it, i) => {
+      if (!s.qty[i]) return [];
+      const l = el("div", "line");
+      l.append(el("span", "n", it.name), el("span", "q", "×" + s.qty[i]), el("span", "s", it.price * s.qty[i] + "元"));
+      return [l];
+    }));
+    $("aCount").textContent = "共 " + count() + " 份";
+  }
+  try { sessionStorage.setItem(KEY, JSON.stringify({ sign, s })); } catch (e) {}
+}
+function go(view) { s.view = view; ask(false); draw(); scrollTo(0, 0); }
+function ask(on) { $("ask").hidden = !on; $("aBtns").hidden = on; if (on) $("ask").scrollIntoView({ block: "end" }); }
+
+$("done").onclick = () => {
+  if (!s.spicy) { // 沒選辣度就帶他去選
+    $("spicyBox").classList.add("need"); $("spicyTitle").textContent = "先選要多辣";
+    $("spicyBox").scrollIntoView({ block: "center" }); return;
+  }
+  go("aunt");
+};
+$("back").onclick = () => go("order");
+$("next").onclick = () => ask(true);
+$("no").onclick = () => ask(false);
+$("yes").onclick = () => { s = empty(); go("order"); };
+draw();
+</script>
+</body>
+</html>

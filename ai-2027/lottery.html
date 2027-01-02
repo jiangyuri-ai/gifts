@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>尾牙大抽獎</title>
+<script>
+/* ========= 要改名單或獎品，只改這裡 ========= */
+const 名單 = [
+  "王大明","陳小美","林志成","張雅雯","李建宏","黃淑芬","吳俊傑","劉怡君","蔡明哲","鄭佩珊",
+  "許文彬","謝宜庭","郭家豪","洪詩涵","邱冠宇","曾雅琪","廖國棟","賴欣怡","徐振華","周婉婷"
+];
+/* 由大獎排到小獎；抽的時候會從最下面往上抽，頭獎最後 */
+const 獎品 = [
+  { 獎: "頭獎", 名稱: "現金 20000 元",      名額: 1 },
+  { 獎: "二獎", 名稱: "空氣清淨機",         名額: 1 },
+  { 獎: "三獎", 名稱: "氣炸鍋",             名額: 2 },
+  { 獎: "四獎", 名稱: "超商禮券 1000 元",   名額: 4 }
+];
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#7d0a12}
+body{font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;color:#fff3d6;user-select:none}
+.rays{position:fixed;left:50%;top:50%;width:260vmax;height:260vmax;margin:-130vmax 0 0 -130vmax;
+  background:repeating-conic-gradient(#b5121b 0 7.5deg,#9c0d17 7.5deg 15deg);animation:spin 90s linear infinite}
+body.rolling .rays{animation-duration:14s}
+.shade{position:fixed;inset:0;background:radial-gradient(circle at 36% 50%,transparent 25%,rgba(70,0,8,.72) 100%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+
+h1{position:absolute;left:70px;width:1180px;top:44px;text-align:center;font-size:92px;line-height:1.15;font-weight:900;letter-spacing:.14em;text-indent:.14em;
+  color:#ffd75e;text-shadow:0 5px 0 #6b0710,0 12px 26px rgba(0,0,0,.45)}
+.lantern{position:absolute;top:-30px;width:112px;height:190px;transform-origin:50% 0;animation:sway 3.6s ease-in-out infinite alternate}
+.lantern::before{content:"";position:absolute;left:54px;top:0;width:4px;height:70px;background:#ffd75e}
+.lantern b{position:absolute;top:66px;left:0;width:112px;height:92px;border-radius:50%;display:grid;place-items:center;font-size:52px;color:#ffe28a;
+  background:repeating-linear-gradient(90deg,#f0333a 0 14px,#d81f2a 14px 28px);border:5px solid #ffd75e;box-shadow:0 0 50px rgba(255,120,60,.75)}
+.lantern::after{content:"";position:absolute;left:44px;top:158px;width:24px;height:44px;background:repeating-linear-gradient(90deg,#ffd75e 0 4px,transparent 4px 6px)}
+@keyframes sway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+
+#now{position:absolute;left:70px;width:1180px;top:188px;height:120px;display:flex;align-items:center;justify-content:center;gap:30px;white-space:nowrap}
+#now .tag{background:#ffd75e;color:#8c0b15;font-weight:900;font-size:58px;line-height:1;padding:18px 32px 20px;border-radius:16px}
+#now .what{font-size:66px;font-weight:900}
+#now .left{font-size:38px;font-weight:700;color:#ffd9a0}
+
+#frame{position:absolute;left:70px;top:330px;width:1180px;height:470px;border-radius:44px;background:#5c0610;border:6px solid #ffd75e;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.bulb{position:absolute;width:20px;height:20px;margin:-10px;border-radius:50%;background:#8a4a14}
+.bulb.on{background:#fff6c9;box-shadow:0 0 18px 6px rgba(255,214,90,.85)}
+#win{position:absolute;inset:44px;border-radius:18px;overflow:hidden;background:#fff8e6;box-shadow:inset 0 0 50px rgba(150,70,0,.35)}
+#strip{position:absolute;left:0;right:0;top:0;will-change:transform}
+#strip div{height:370px;display:flex;align-items:center;justify-content:center;font-weight:900;color:#a50f1a;letter-spacing:.06em;text-indent:.06em;white-space:nowrap;line-height:1}
+#win.hit{background:#ffdf6b}
+#win.hit #strip div.winner{animation:pop .6s cubic-bezier(.2,1.8,.4,1)}
+@keyframes pop{0%{transform:scale(.6)}100%{transform:scale(1)}}
+#msg{position:absolute;left:70px;width:1180px;top:818px;text-align:center;font-size:44px;line-height:60px;height:60px;font-weight:900;color:#ffe9b0;white-space:nowrap}
+
+#go{position:absolute;left:400px;top:896px;width:520px;height:132px;border:0;border-radius:66px;cursor:pointer;font:900 64px/1 "Microsoft JhengHei","PingFang TC",sans-serif;letter-spacing:.1em;text-indent:.1em;
+  color:#8c0b15;background:linear-gradient(#ffeb9c,#ffc62e);box-shadow:0 12px 0 #b46a05,0 26px 40px rgba(0,0,0,.4);transition:transform .1s,box-shadow .1s}
+#go:focus{outline:0}
+#go:hover{background:linear-gradient(#fff3bd,#ffd149)}
+#go:active,#go.down{transform:translateY(9px);box-shadow:0 3px 0 #b46a05}
+#go.done{font-size:50px;background:#7d2a20;color:#ffd9a0;box-shadow:none;cursor:default}
+
+#board{position:absolute;left:1310px;top:44px;width:550px;height:944px;border-radius:34px;background:rgba(70,2,10,.82);border:4px solid #ffd75e;padding:26px 30px;display:flex;flex-direction:column;justify-content:space-between}
+.row{border-radius:20px;padding:16px 20px 18px;border:3px solid transparent}
+.row.cur{border-color:#ffd75e;background:rgba(255,205,80,.16)}
+.row .t{display:flex;align-items:baseline;gap:16px;white-space:nowrap;margin-bottom:12px}
+.row .t b{font-size:38px;color:#ffd75e}
+.row .t span{font-size:31px;font-weight:700}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.slot{height:72px;border-radius:14px;border:3px dashed rgba(255,215,94,.45);display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:900;white-space:nowrap;overflow:hidden;color:rgba(255,215,94,.5)}
+.slot.big{grid-column:1/3;height:88px;font-size:54px}
+.slot.full{background:#fff8e6;border:0;color:#a50f1a}
+.slot.new{animation:pop .6s cubic-bezier(.2,1.8,.4,1)}
+#tools{position:absolute;right:60px;top:1006px;display:flex;gap:14px}
+#tools button{font:700 24px "Microsoft JhengHei","PingFang TC",sans-serif;color:#ffd9a0;background:rgba(70,2,10,.7);border:2px solid rgba(255,215,94,.5);border-radius:12px;padding:8px 20px;cursor:pointer}
+#tools button:hover{background:#5c0610}
+#tools .ask{background:#ffd75e;color:#8c0b15}
+</style>
+</head>
+<body>
+<div class="rays"></div><div class="shade"></div>
+<div id="stage">
+  <div class="lantern" style="left:120px"><b>福</b></div>
+  <div class="lantern" style="left:1088px;animation-delay:-1.8s"><b>春</b></div>
+  <h1>尾牙大抽獎</h1>
+  <div id="now"></div>
+  <div id="frame"><div id="win"><div id="strip"></div></div></div>
+  <div id="msg"></div>
+  <button id="go" tabindex="-1">抽獎</button>
+  <div id="board"></div>
+  <div id="tools"><button id="full" tabindex="-1">全螢幕</button><button id="reset" tabindex="-1">全部重來</button></div>
+</div>
+<canvas id="fx"></canvas>
+<script>
+const $ = id => document.getElementById(id);
+const KEY = "尾牙抽獎:" + JSON.stringify([名單, 獎品]);   // 名單或獎品改了，就當成新的一場
+const H = 370, WIN_H = 370;
+
+/* 由小獎到大獎的抽獎順序 */
+const order = [];
+for (let i = 獎品.length - 1; i >= 0; i--) for (let k = 0; k < 獎品[i].名額; k++) order.push(i);
+
+/* 已中獎：名單的編號，依抽出順序。存編號所以同名同姓也不會搞混 */
+let won = [];
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(s)) won = s; } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(won)); } catch (e) {} };
+
+/* 真亂數：用系統的加密亂數，超出整除範圍就重取，每個人機會完全相同 */
+function rand(n) {
+  const max = Math.floor(4294967296 / n) * n, a = new Uint32Array(1);
+  do crypto.getRandomValues(a); while (a[0] >= max);
+  return a[0] % n;
+}
+const pool = () => 名單.map((_, i) => i).filter(i => !won.includes(i));
+const total = Math.min(order.length, 名單.length);
+let busy = false;
+
+/* ---------- 畫面 ---------- */
+function el(cls, text, tag = "div") { const d = document.createElement(tag); d.className = cls; d.textContent = text; return d; }
+function nameDiv(text) {
+  const d = el("", text);
+  d.style.fontSize = Math.min(270, Math.floor(1000 / (Math.max(text.length, 1) * 1.06))) + "px";
+  return d;
+}
+function board(shown, isNew) {
+  const b = $("board"); b.replaceChildren();
+  獎品.forEach((p, i) => {
+    const row = el("row" + (shown < total && order[shown] === i || isNew && order[shown - 1] === i ? " cur" : ""), "");
+    if (isNew && order[shown - 1] !== i) row.classList.remove("cur");
+    const t = el("t", ""); t.append(el("", p.獎, "b"), el("", p.名稱, "span")); row.append(t);
+    const s = el("slots", "");
+    const mine = order.map((o, k) => o === i ? k : -1).filter(k => k >= 0);
+    mine.forEach(k => {
+      const has = k < shown;
+      s.append(el("slot" + (mine.length === 1 ? " big" : "") + (has ? " full" : "") + (isNew && k === shown - 1 ? " new" : ""), has ? 名單[won[k]] : "？"));
+    });
+    row.append(s); b.append(row);
+  });
+}
+function now(k) {
+  const p = 獎品[order[k]], left = order.slice(k).filter(o => o === order[k]).length;
+  $("now").replaceChildren(el("tag", p.獎), el("what", p.名稱), el("left", p.名額 > 1 ? `第 ${p.名額 - left + 1} 位／共 ${p.名額} 位` : "只有 1 位"));
+}
+function still(text, cls) { const d = nameDiv(text); if (cls) d.classList.add(cls); $("strip").style.transform = "none"; $("strip").replaceChildren(d); }
+function button() {
+  const done = won.length >= total;
+  $("go").textContent = done ? "獎品全部抽完" : "抽獎"; $("go").classList.toggle("done", done);
+}
+function idle() {
+  board(won.length); button();
+  if (won.length) {                               // 重新整理後接著抽
+    now(won.length - 1); still(名單[won.at(-1)], "winner"); $("win").classList.add("hit");
+    $("msg").textContent = won.length >= total ? "恭喜所有得獎的人！" : `上一位得獎人，還有 ${total - won.length} 個獎`;
+  } else {
+    now(0); still("準備好了嗎"); $("win").classList.remove("hit");
+    $("msg").textContent = `${名單.length} 個人，${total} 個獎`;
+  }
+}
+
+/* ---------- 抽一個 ---------- */
+function draw() {
+  if (busy || won.length >= total) return;
+  busy = true; sound();
+  const k = won.length, left = pool(), w = left[rand(left.length)];
+  won.push(w); save();                            // 按下去就定案並存檔，中途關掉也不會重抽
+  const last = k === total - 1;
+  document.body.classList.add("rolling"); $("win").classList.remove("hit"); $("go").classList.add("down");
+  now(k); board(k); $("msg").textContent = last ? "最後一個大獎，是誰呢？" : "會是誰呢？";
+
+  const n = last ? 62 : 38, ms = last ? 6500 : 3600, strip = $("strip"), names = [];
+  let prev = -1;
+  for (let i = 0; i < n; i++) {                   // 只是滾動的效果，得獎人上面已經決定
+    let c; do c = left[rand(left.length)]; while (left.length > 1 && (c === prev || i === n - 1 && c === w));
+    names.push(nameDiv(名單[c])); prev = c;
+  }
+  const hit = nameDiv(名單[w]); names.push(hit);
+  strip.replaceChildren(...names);
+  const t0 = performance.now(); let lastTick = 0;
+  (function step(t) {
+    const x = Math.min(1, Math.max(0, (t - t0) / ms)), pos = n * (1 - Math.pow(1 - x, 3.2));
+    strip.style.transform = `translateY(${-pos * H}px)`;
+    if (Math.round(pos) !== lastTick) { lastTick = Math.round(pos); tick(); }
+    if (x < 1) return requestAnimationFrame(step);
+    reveal(k, w, last);
+  })(t0);
+}
+function reveal(k, w, last) {
+  document.body.classList.remove("rolling"); $("go").classList.remove("down");
+  still(名單[w], "winner"); $("win").classList.add("hit");
+  board(k + 1, true); button();
+  $("msg").textContent = `恭喜 ${名單[w]} 抽中${獎品[order[k]].獎}！` + (!last && order[k + 1] !== order[k] ? `接著抽${獎品[order[k + 1]].獎}` : "");
+  fanfare(last); burst(last ? 420 : 190);
+  if (last) [700, 1400, 2100, 2800].forEach(d => setTimeout(() => won.length && burst(240), d));
+  setTimeout(() => busy = false, 900);            // 防止手快連按兩下
+}
+
+/* ---------- 彩帶 ---------- */
+const cv = $("fx"), cx = cv.getContext("2d"); let bits = [], running = false;
+const colors = ["#ffd75e", "#fff8e6", "#ff5a4f", "#ff9f2e", "#37c6a0", "#ff8fb3"];
+function burst(n) {
+  const W = innerWidth, Hh = innerHeight, u = Hh / 1080;
+  for (let i = 0; i < n; i++) {
+    const L = i % 2, a = (L ? -60 : -120) + (Math.random() - .5) * 50, v = (22 + Math.random() * 26) * u;
+    bits.push({ x: L ? 0 : W, y: Hh * .95, vx: Math.cos(a * Math.PI / 180) * v, vy: Math.sin(a * Math.PI / 180) * v,
+      w: (10 + Math.random() * 12) * u, h: (16 + Math.random() * 16) * u, r: Math.random() * 6, s: (Math.random() - .5) * .3, c: colors[i % 6], u });
+  }
+  if (!running) { running = true; pt = performance.now(); requestAnimationFrame(rain); }
+}
+let pt = 0;
+function rain(t) {
+  const d = Math.min(3, Math.max(0, (t - pt) / 16.7)); pt = t;
+  cx.clearRect(0, 0, cv.width, cv.height);
+  for (const b of bits) {
+    b.vy += .55 * b.u * d; const drag = Math.pow(.985, d); b.vx *= drag; b.vy = Math.min(b.vy * drag, 9 * b.u); b.x += b.vx * d; b.y += b.vy * d; b.r += b.s * d;
+    cx.save(); cx.translate(b.x, b.y); cx.rotate(b.r); cx.scale(1, Math.cos(b.r * 2)); cx.fillStyle = b.c; cx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h); cx.restore();
+  }
+  bits = bits.filter(b => b.y < innerHeight + 60 || b.vy < 0);
+  if (bits.length) requestAnimationFrame(rain); else { running = false; cx.clearRect(0, 0, cv.width, cv.height); }
+}
+
+/* ---------- 音效（現場合成，不用音檔） ---------- */
+let ac;
+function sound() { try { ac = ac || new AudioContext(); ac.resume(); } catch (e) {} }
+function note(f, at, len, vol, type = "triangle") {
+  if (!ac) return; const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at;
+  o.type = type; o.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + len);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len);
+}
+const tick = () => note(880, 0, .05, .12, "square");
+function fanfare(big) {
+  [523, 659, 784].forEach((f, i) => note(f, i * .12, .25, .22));
+  [523, 659, 784, 1047].forEach(f => note(f, .38, big ? 1.8 : 1, .16));
+  if (big) [587, 740, 880, 1175].forEach(f => note(f, 1.1, 2.2, .16));
+}
+
+/* ---------- 跑馬燈泡、縮放、按鍵 ---------- */
+(function () {
+  const w = 1168, h = 458, m = 19, nx = 22, ny = 8, p = [];
+  for (let i = 0; i < nx; i++) p.push([m + (w - 2 * m) * i / nx, m]);
+  for (let i = 0; i < ny; i++) p.push([w - m, m + (h - 2 * m) * i / ny]);
+  for (let i = 0; i < nx; i++) p.push([w - m - (w - 2 * m) * i / nx, h - m]);
+  for (let i = 0; i < ny; i++) p.push([m, h - m - (h - 2 * m) * i / ny]);
+  const bulbs = p.map(([x, y]) => { const b = el("bulb", ""); b.style.left = x + "px"; b.style.top = y + "px"; $("frame").append(b); return b; });
+  let n = 0, slow = 0;
+  setInterval(() => { const r = document.body.classList.contains("rolling"); if (!r && slow++ % 5) return; n++; bulbs.forEach((b, i) => b.classList.toggle("on", r ? (i + n) % 4 === 0 : (i + n) % 2 === 0)); }, 90);
+})();
+function fit() {
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  $("stage").style.transform = `translate(${(innerWidth - 1920 * s) / 2}px,${(innerHeight - 1080 * s) / 2}px) scale(${s})`;
+  cv.width = innerWidth; cv.height = innerHeight;
+}
+addEventListener("resize", fit); fit();
+$("go").onclick = draw;
+addEventListener("keydown", e => {
+  if (e.key !== " " && e.key !== "Enter") return;
+  e.preventDefault(); if (!e.repeat) draw();
+});
+addEventListener("keyup", e => { if (e.key === " ") e.preventDefault(); });
+$("full").onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+let ask;
+const unask = () => { clearTimeout(ask); ask = 0; $("reset").textContent = "全部重來"; $("reset").classList.remove("ask"); };
+$("reset").onclick = () => {
+  if (busy) return;
+  if (!ask) { $("reset").textContent = "再按一次，清空結果"; $("reset").classList.add("ask"); ask = setTimeout(unask, 4000); return; }
+  unask(); won = []; save(); bits = []; idle();
+};
+idle();
+</script>
+</body>
+</html>
